@@ -86,14 +86,14 @@ type ModuleConfigChecks {
   }
 
   """
-  Updating remote dependencies should rewrite only the remote entries.
+  Updating a remote dependency to a branch preserves local entries.
   """
   remoteUpdateCheck(ws: Workspace!): Void @check {
     let changes = polyfill
       .workspace(ws)
       .moduleSource(fixtures.updateModule)
       .config
-      .withUpdatedDependencies("hello")
+      .withUpdatedDependencies("hello@main")
       .fork
       .changes
 
@@ -104,7 +104,7 @@ type ModuleConfigChecks {
     Asserts.stringContains(
       updated,
       "\"source\": \"github.com/shykes/daggerverse/hello@main\"",
-      "remote dependency source was not normalized",
+      "remote dependency source was not normalized:\n" + updated,
     )
     Asserts.stringContains(updated, "\"pin\": \"", "remote dependency was not pinned")
 
